@@ -25,7 +25,7 @@ pipeline {
         stage('Feature branch steps') {
             when { branch 'feature-branch' }
             steps {
-                echo 'Run feature-branch checks and preview deployment'
+                echo 'Run feature-branch checks and preview '
             }
         }
 
