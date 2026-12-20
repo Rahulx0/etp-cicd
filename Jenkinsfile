@@ -4,27 +4,33 @@ pipeline {
     stages {
         stage('Build') {
             steps {
-                echo "Building ${env.BRANCH_NAME}"
+                echo "Build ${env.BRANCH_NAME}"
             }
         }
 
-        stage('Test') {
+        stage('Main steps') {
+            when { branch 'main' }
             steps {
-                echo 'Tests passed'
+                echo 'Run release checks and production deployment'
             }
         }
 
-        stage('Branch-specific work') {
+        stage('Develop steps') {
+            when { branch 'develop' }
             steps {
-                script {
-                    if (env.BRANCH_NAME == 'main') {
-                        echo 'Release from main'
-                    } else if (env.BRANCH_NAME == 'develop') {
-                        echo 'Deploy to staging from develop'
-                    } else {
-                        echo "Feature branch ${env.BRANCH_NAME}: preview only"
-                    }
+                echo 'Run integration checks and staging deployment'
+            }
+        }
+
+        stage('Feature steps') {
+            when {
+                allOf {
+                    not { branch 'main' }
+                    not { branch 'develop' }
                 }
+            }
+            steps {
+                echo "Run feature checks for ${env.BRANCH_NAME}"
             }
         }
     }
