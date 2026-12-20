@@ -22,11 +22,19 @@ pipeline {
             }
         }
 
-        stage('Feature steps') {
+        stage('Feature branch steps') {
+            when { branch 'feature-branch' }
+            steps {
+                echo 'Run feature-branch checks and preview deployment'
+            }
+        }
+
+        stage('Other feature steps') {
             when {
                 allOf {
                     not { branch 'main' }
                     not { branch 'develop' }
+                    not { branch 'feature-branch' }
                 }
             }
             steps {
