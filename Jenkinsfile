@@ -1,58 +1,28 @@
 pipeline {
     agent any
 
-    options {
-        timestamps()
-        disableConcurrentBuilds()
-    }
-
-    environment {
-        BRANCH = "${env.BRANCH_NAME ?: env.GIT_BRANCH?.replaceFirst(/^origin\\//, '') ?: 'unknown'}"
-    }
-
     stages {
-        stage('Checkout info') {
-            steps {
-                echo "Building branch: ${BRANCH}"
-                echo "Commit: ${env.GIT_COMMIT ?: 'local'}"
-            }
-        }
-
         stage('Build') {
             steps {
-                echo "Compile/build for ${BRANCH}"
-                sh 'echo build-ok'
+                echo "Build ${env.BRANCH_NAME}"
             }
         }
 
-        stage('Test') {
+        stage('Main steps') {
+            when { branch 'main' }
             steps {
-                echo "Run tests for ${BRANCH}"
-                sh 'echo test-ok'
+                echo 'Run release checks and production deployment'
             }
         }
 
-        stage('Develop integration') {
-            when {
-                branch 'develop'
-            }
+        stage('Develop steps') {
+            when { branch 'develop' }
             steps {
-                echo 'develop: integration checks and staging deploy'
-                sh 'echo develop-deploy-ok'
+                echo 'Run integration checks and staging deployment'
             }
         }
 
-        stage('Release') {
-            when {
-                branch 'main'
-            }
-            steps {
-                echo 'main: release and production deploy'
-                sh 'echo main-release-ok'
-            }
-        }
-
-        stage('Feature preview') {
+        stage('Feature steps') {
             when {
                 allOf {
                     not { branch 'main' }
@@ -60,18 +30,8 @@ pipeline {
                 }
             }
             steps {
-                echo "feature branch ${BRANCH}: lint and preview only, no deploy"
-                sh 'echo feature-preview-ok'
+                echo "Run feature checks for ${env.BRANCH_NAME}"
             }
-        }
-    }
-
-    post {
-        success {
-            echo "Pipeline succeeded on ${BRANCH}"
-        }
-        failure {
-            echo "Pipeline failed on ${BRANCH}"
         }
     }
 }
